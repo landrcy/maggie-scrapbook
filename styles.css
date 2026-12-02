@@ -180,6 +180,9 @@ body {
   left: 50%;
   transform: translateX(-50%);
   z-index: 20;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-family: var(--font-mono);
   font-size: 9.5px;
   letter-spacing: 0.08em;
@@ -218,7 +221,7 @@ body {
     repeating-linear-gradient(90deg, rgba(110, 94, 74, 0.028) 0px, rgba(110, 94, 74, 0.028) 1px, transparent 1px, transparent 3px),
     linear-gradient(145deg, #f5efe3 0%, var(--linen) 58%, #e9e0cf 100%);
   border-radius: 3px 10px 10px 3px;
-  padding: 28px 28px 28px 40px;
+  padding: clamp(16px, 2.6vh, 28px) clamp(16px, 2.2vw, 28px) clamp(16px, 2.6vh, 28px) clamp(28px, 3.2vw, 40px);
   cursor: pointer;
   transform-origin: left center;
   box-shadow:
@@ -269,15 +272,19 @@ body {
   height: 100%;
   border: 1px solid rgba(114, 98, 80, 0.18);
   border-radius: 2px;
-  padding: 28px 24px;
+  padding: clamp(14px, 2.4vh, 28px) clamp(14px, 2vw, 24px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
+  gap: clamp(8px, 1.4vh, 16px);
   text-align: center;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .cover-top-meta {
+  flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: 9.5px;
   letter-spacing: 0.18em;
@@ -285,7 +292,10 @@ body {
 }
 
 .cover-emblem-wrap {
-  width: min(290px, 64%);
+  flex: 0 1 auto;
+  height: min(290px, 46%);
+  width: auto;
+  max-width: 66%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 2px;
@@ -300,6 +310,7 @@ body {
 }
 
 .cover-titles {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -309,7 +320,7 @@ body {
 .cover-title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(38px, 4.6vw, 58px);
+  font-size: clamp(32px, 4.2vw, 56px);
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -324,6 +335,7 @@ body {
 }
 
 .cover-open-cue {
+  flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.16em;
@@ -337,7 +349,7 @@ body {
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   background: var(--linen-edge);
   padding: 5px 6px;
   border-radius: 6px;
@@ -378,6 +390,8 @@ body {
   position: relative;
   width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
   background-color: var(--paper);
   background-image:
@@ -486,18 +500,19 @@ body {
 /* ==================== DIE-CUT MINIMALIST CHAPTER TABS ==================== */
 .chapter-tabs {
   position: absolute;
-  top: 28px;
-  bottom: 28px;
+  top: clamp(14px, 2.6vh, 28px);
+  bottom: clamp(14px, 2.6vh, 28px);
   right: -28px;
   width: 28px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: clamp(3px, 0.5vh, 5px);
   z-index: 1;
 }
 
 .chapter-tab {
   flex: 1;
+  min-height: 0;
   appearance: none;
   border: 1px solid rgba(114, 98, 80, 0.18);
   border-left: none;
@@ -505,14 +520,15 @@ body {
   background: #ede6d8;
   color: var(--ink-muted);
   font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.08em;
+  font-size: clamp(7.5px, 0.72vw, 8.5px);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   writing-mode: vertical-rl;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 2px;
+  padding: 2px;
+  overflow: hidden;
   cursor: pointer;
   transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
 }
@@ -532,32 +548,36 @@ body {
 
 /* ==================== ULTRA-MINIMALIST PAGE INTERIOR (ZERO CLIPPING!) ==================== */
 .page-inner {
+  width: 100%;
   height: 100%;
-  padding: 26px 32px 16px;
+  padding: clamp(16px, 2.5vh, 26px) clamp(18px, 2.3vw, 32px) clamp(10px, 1.5vh, 16px);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: clamp(8px, 1.2vh, 12px);
+  min-width: 0;
   min-height: 0;
+  overflow: hidden;
 }
 
-.book-page--left .page-inner { padding-right: 36px; }
-.book-page--right .page-inner { padding-left: 36px; }
+.book-page--left .page-inner { padding-right: clamp(20px, 2.6vw, 36px); }
+.book-page--right .page-inner { padding-left: clamp(20px, 2.6vw, 36px); }
 
 .page-head {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .page-head--quiet {
-  padding-top: 4px;
+  padding-top: 2px;
 }
 
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.16em;
+  font-size: clamp(8px, 0.75vw, 9px);
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--accent);
   line-height: 1.2;
@@ -566,7 +586,7 @@ body {
 .chapter-heading {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(22px, 2.2vw, 31px);
+  font-size: clamp(20px, 2.1vw, 31px);
   font-weight: 500;
   line-height: 1.08;
   color: var(--ink);
@@ -575,10 +595,10 @@ body {
 .spread-h2 {
   margin: 4px 0 0;
   font-family: var(--font-serif);
-  font-size: clamp(34px, 3.6vw, 48px);
+  font-size: clamp(30px, 3.4vw, 48px);
   font-weight: 500;
   letter-spacing: 0.05em;
-  line-height: 1.18;
+  line-height: 1.16;
 }
 
 /* Flex-flow Folio (NEVER absolute-positioned over captions!) */
@@ -602,16 +622,20 @@ body {
 .pinned-card {
   position: relative;
   margin: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-height: 0;
+  gap: clamp(4px, 0.55vh, 6px);
   cursor: pointer;
 }
 
 .peel-frame {
   position: relative;
   flex: 1;
+  min-width: 0;
   min-height: 0;
   width: 100%;
   overflow: hidden;
@@ -732,20 +756,23 @@ body {
   mix-blend-mode: multiply;
 }
 
-/* Single-Line Minimalist Gallery Caption (NEVER wraps/clips!) */
+/* Minimalist Gallery Captions (NEVER overflow or clip!) */
 .min-cap {
   flex-shrink: 0;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
+  width: 100%;
   min-width: 0;
-  line-height: 1.25;
+  line-height: 1.22;
 }
 
 .cap-title {
+  flex: 1 1 auto;
+  min-width: 0;
   font-family: var(--font-serif);
-  font-size: 14px;
+  font-size: clamp(12px, 1.12vw, 14px);
   font-weight: 500;
   color: var(--ink);
   white-space: nowrap;
@@ -756,28 +783,61 @@ body {
 .cap-meta {
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: clamp(7.5px, 0.72vw, 8.5px);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-muted);
   white-space: nowrap;
 }
 
+/* Compact stacked captions for multi-column cards so full title + date always fit without ellipsis */
+.photo-print--mini .min-cap,
+.photo-print--sm .min-cap,
+.photo-print--quad .min-cap,
+.photo-print--strip .min-cap,
+.pinned-card .min-cap {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.photo-print--mini .cap-title,
+.photo-print--sm .cap-title,
+.photo-print--quad .cap-title,
+.photo-print--strip .cap-title,
+.pinned-card .cap-title {
+  width: 100%;
+  font-size: clamp(11px, 1.02vw, 13px);
+}
+
+.photo-print--mini .cap-meta,
+.photo-print--sm .cap-meta,
+.photo-print--quad .cap-meta,
+.photo-print--strip .cap-meta,
+.pinned-card .cap-meta {
+  font-size: clamp(7.5px, 0.65vw, 8.5px);
+}
+
 /* ==================== SPREAD LAYOUT PRIMITIVES ==================== */
 .slot-grow {
   flex: 1;
+  min-width: 0;
   min-height: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
 }
 
 .slot-grow > .art-plate {
   flex: 1;
+  min-width: 0;
   min-height: 0;
 }
 
 .slot-centered > .art-plate {
-  width: 82%;
+  width: min(82%, 100%);
   margin: 0 auto;
 }
 
@@ -789,49 +849,56 @@ body {
 
 .colophon-top {
   flex-shrink: 0;
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 .colophon-art {
-  width: 80%;
+  width: min(80%, 100%);
   flex: 1;
+  min-width: 0;
   min-height: 0;
   display: flex;
 }
 
 .colophon-art > .art-plate {
   flex: 1;
+  min-width: 0;
+  min-height: 0;
 }
 
 .colophon-note {
   flex-shrink: 0;
   margin: 0;
   max-width: 38ch;
-  font-size: 12px;
-  line-height: 1.55;
+  font-size: clamp(11px, 0.95vw, 12px);
+  line-height: 1.5;
   color: var(--ink-soft);
 }
 
 .toc-list {
   list-style: none;
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   padding: 0;
   flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 8px;
+  gap: clamp(2px, 0.8vh, 8px);
 }
 
 .toc-row {
   width: 100%;
+  min-width: 0;
   appearance: none;
   border: none;
   background: transparent;
-  padding: 8px 4px;
+  padding: clamp(4px, 0.7vh, 8px) 4px;
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: clamp(8px, 1vw, 12px);
   cursor: pointer;
   text-align: left;
   transition: transform 0.14s ease, color 0.14s ease;
@@ -848,7 +915,7 @@ body {
 .toc-roman {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 16px;
+  font-size: clamp(13px, 1.3vw, 16px);
   color: var(--accent);
   width: 24px;
   flex-shrink: 0;
@@ -856,18 +923,21 @@ body {
 
 .toc-title {
   font-family: var(--font-serif);
-  font-size: 19px;
+  font-size: clamp(14px, 1.5vw, 19px);
   font-weight: 500;
   color: var(--ink);
+  white-space: nowrap;
   transition: color 0.14s ease;
 }
 
 .toc-dots {
   flex: 1;
+  min-width: 12px;
   border-bottom: 1px dotted rgba(114, 98, 80, 0.28);
 }
 
 .toc-pg {
+  flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--ink-muted);
@@ -877,112 +947,146 @@ body {
   flex-shrink: 0;
   margin: 0;
   font-family: var(--font-script);
-  font-size: 18px;
+  font-size: clamp(14px, 1.4vw, 18px);
   color: var(--ink-soft);
 }
 
 /* Trio Grid (Spreads 2 & 4) */
 .grid-trio {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: clamp(10px, 1.5vh, 16px);
 }
 
 .trio-top {
-  flex: 1.12;
+  flex: 1.1;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   display: flex;
 }
 
-.trio-top > * { flex: 1; }
+.trio-top > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
 
 .trio-bot {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(10px, 1.3vw, 16px);
 }
 
 /* Years Grid (Spread 3) */
 .years-grid {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: clamp(8px, 1.3vh, 14px);
 }
 
 .year-row {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: 44px 1fr;
-  gap: 12px;
+  grid-template-columns: clamp(34px, 3.2vw, 44px) minmax(0, 1fr);
+  gap: clamp(8px, 1vw, 12px);
 }
 
 .year-tag {
   font-family: var(--font-serif);
-  font-size: 18px;
+  font-size: clamp(14px, 1.4vw, 18px);
   font-weight: 500;
   color: var(--accent);
   border-right: 1px solid var(--rule);
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .year-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(8px, 1.1vw, 12px);
 }
 
 /* Outings Grid (Spread 5) */
 .grid-outings {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(10px, 1.3vw, 16px);
 }
 
 .outings-left,
 .outings-right {
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
-.outings-left > .art-plate { flex: 1; }
+.outings-left > .art-plate {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
 
-.outings-right { gap: 12px; }
-.outings-right > .photo-print { flex: 1; }
+.outings-right { gap: clamp(8px, 1.1vh, 12px); }
+.outings-right > .photo-print {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
 
 /* Quad Grid (Spreads 6, 7, 8) */
 .grid-quad {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(10px, 1.3vw, 16px);
 }
 
 /* Back Pocket (Spread 8) */
 .pocket-filters {
   flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
+  min-width: 0;
 }
 
 .min-chip {
@@ -991,9 +1095,9 @@ body {
   background: transparent;
   color: var(--ink-soft);
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
-  padding: 4px 8px;
+  font-size: clamp(8px, 0.72vw, 9px);
+  letter-spacing: 0.04em;
+  padding: 3px 7px;
   border-radius: 2px;
   cursor: pointer;
   transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
@@ -1012,20 +1116,25 @@ body {
 
 .drawn-wrap {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   display: flex;
   align-items: stretch;
   justify-content: center;
-  padding: 2px 18px;
+  padding: 2px clamp(8px, 1.4vw, 18px);
 }
 
 .drawn-print {
-  width: 82%;
+  width: min(82%, 100%);
   height: 100%;
+  min-width: 0;
+  min-height: 0;
 }
 
 .pocket-bar {
   flex-shrink: 0;
+  width: 100%;
   display: flex;
   gap: 8px;
   justify-content: center;
@@ -1213,13 +1322,23 @@ body {
 
 /* ==================== MOBILE ==================== */
 @media (max-width: 860px) {
-  html, body { overflow: auto; }
-  .studio-desk { min-height: 100vh; height: auto; display: block; }
-  .book-arena { padding: 54px 12px 44px; height: auto; }
+  html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+  .studio-desk { min-height: 100vh; height: auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+  .book-arena { padding: 54px 12px 12px; height: auto; flex: 1; }
   .book-stage { width: 100%; height: auto; }
   .hardcover { width: min(390px, 92vw); height: 540px; }
-  .open-book { grid-template-columns: 1fr; gap: 14px; padding: 6px; height: auto; }
-  .book-page { min-height: 540px; }
-  .book-gutter, .page-stack, .chapter-tabs, .side-nav { display: none; }
-  .loupe-sheet { grid-template-columns: 1fr; padding: 18px; }
+  .open-book { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 6px; height: auto; }
+  .book-page { height: min(620px, 80vh); min-height: 520px; }
+  .book-page--left .page-inner,
+  .book-page--right .page-inner { padding: 18px 14px 14px; }
+  .photo-print--mini .cap-title,
+  .photo-print--sm .cap-title,
+  .photo-print--quad .cap-title,
+  .photo-print--strip .cap-title,
+  .pinned-card .cap-title { font-size: 10.5px; }
+  .book-gutter, .page-stack, .chapter-tabs { display: none; }
+  .side-nav { top: auto; bottom: 12px; transform: none; width: 40px; height: 40px; }
+  .side-nav:hover:not(:disabled) { transform: scale(1.06); }
+  .whisper-hint { position: static; transform: none; text-align: center; padding: 6px 56px 18px; max-width: 100%; white-space: normal; line-height: 1.4; }
+  .loupe-sheet { grid-template-columns: minmax(0, 1fr); padding: 18px; }
 }

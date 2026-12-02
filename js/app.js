@@ -486,7 +486,12 @@ function bindEvents() {
   });
 
   window.addEventListener('resize', () => {
-    if (state.spread > 0) initPeelables(dom.openBook);
+    if (state.spread > 0) {
+      dom.openBook.querySelectorAll('.peelable').forEach((el) => {
+        const cur = parseFloat(el.dataset.peelAmt ?? '0.058');
+        applyPeelVisual(el, Number.isNaN(cur) ? 0.058 : cur);
+      });
+    }
     if (state.loupeOpen) {
       const amt = parseFloat(dom.loupePeel.dataset.peelAmt ?? '0.11');
       applyPeelVisual(dom.loupePeel, amt);

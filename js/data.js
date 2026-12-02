@@ -1,5 +1,5 @@
-// Curated archival data for Maggie — A Paper Archive (2016–2026)
-// Combines 10 bespoke multi-medium fine-art Maggie plates with 26 hand-picked real milestone photographs.
+// Curated archival data for Maggie — A Paper Archive (2024–2026)
+// Combines 10 bespoke multi-medium fine-art Maggie plates with 18 hand-picked real milestone photographs.
 
 export const ARTWORKS = {
   cutpaper: {
