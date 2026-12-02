@@ -1,6 +1,6 @@
-// Artisanal page composer for Maggie — A Paper Archive (2016–2026)
-// Builds each left/right spread with minimalist Warm Washi & Cotton Linen typography,
-// deckle-edge paper mounts, washi tape strips, translucent vellum slips, and peel-to-original hooks.
+// Ultra-minimalist gallery page composer for Maggie — A Paper Archive (2024–2026)
+// Generous archival cream whitespace, zero overlapping stickers or clipped text,
+// and true interactive drag-to-peel corners on every artwork and paper-styled photo.
 
 import { ARTWORKS, EIGHT_MEDIUMS, MILESTONE_PHOTOS, CHAPTERS } from './data.js';
 
@@ -12,134 +12,93 @@ function esc(str = '') {
     .replace(/"/g, '&quot;');
 }
 
-function renderArtPlate(art, { size = 'hero', tape = 'top', tilt = 0, showVellum = '' } = {}) {
-  const tapeHtml = tape === 'top'
-    ? `<span class="washi-tape tape-top" aria-hidden="true"></span>`
-    : tape === 'corners'
-      ? `<span class="washi-tape tape-tl" aria-hidden="true"></span><span class="washi-tape tape-tr" aria-hidden="true"></span>`
-      : '';
-  const vellumHtml = showVellum
-    ? `<div class="vellum-slip">${esc(showVellum)}</div>`
-    : '';
-
+function renderArtPlate(art, { variant = 'hero' } = {}) {
   return `
-    <figure class="art-plate art-plate--${size}" style="--tilt:${tilt}deg"
+    <figure class="art-plate art-plate--${variant}"
             data-inspect-type="art" data-inspect-id="${esc(art.id)}" tabindex="0" role="button"
-            aria-label="Inspect ${esc(art.title)} (${esc(art.medium)})">
-      ${tapeHtml}
-      <div class="paper-mount deckle-frame">
-        <div class="plate-media">
-          <img class="img-primary" src="${esc(art.artSrc)}" alt="${esc(art.title)} in ${esc(art.medium)}" />
-          <img class="img-peel" src="${esc(art.origSrc)}" alt="${esc(art.origCaption)}" />
-          <button type="button" class="peel-corner" data-peel-toggle title="Peel corner to reveal original photo" aria-label="Peel to compare original Maggie photo">
-            <span class="peel-fold"></span>
-            <span class="peel-tag">peel</span>
-          </button>
+            aria-label="${esc(art.title)} (${esc(art.medium)}) — drag corner to peel">
+      <div class="peelable peel-frame peel-frame--art">
+        <img class="peel-real" src="${esc(art.origSrc)}" alt="${esc(art.origCaption)}" />
+        <div class="peel-top">
+          <img class="peel-art" src="${esc(art.artSrc)}" alt="${esc(art.title)} in ${esc(art.medium)}" />
         </div>
+        <div class="peel-flap-wrap" aria-hidden="true"><div class="peel-flap"></div></div>
+        <div class="peel-hit" title="Drag corner to peel back and see real Maggie"></div>
       </div>
-      ${vellumHtml}
-      <figcaption class="plate-caption">
-        <div class="plate-caption-top">
-          <span class="plate-title">${esc(art.title)}</span>
-          <span class="plate-medium">${esc(art.mediumShort)}</span>
-        </div>
-        <span class="plate-spec">${esc(art.paperSpec)}</span>
+      <figcaption class="min-cap">
+        <span class="cap-title">${esc(art.title)}</span>
+        <span class="cap-meta">${esc(art.mediumShort)}</span>
       </figcaption>
     </figure>
   `;
 }
 
-function renderPhotoPrint(photo, { variant = 'card', tape = 'top', tilt = 0 } = {}) {
-  const tapeHtml = tape === 'top'
-    ? `<span class="washi-tape tape-top tape-sage" aria-hidden="true"></span>`
-    : tape === 'left'
-      ? `<span class="washi-tape tape-tl tape-biscuit" aria-hidden="true"></span>`
-      : '';
-
+function renderPhotoPrint(photo, { variant = 'card' } = {}) {
   return `
-    <figure class="photo-print photo-print--${variant}" style="--tilt:${tilt}deg"
+    <figure class="photo-print photo-print--${variant}"
             data-inspect-type="photo" data-inspect-id="${esc(photo.id)}" tabindex="0" role="button"
-            aria-label="Inspect ${esc(photo.title)} (${esc(photo.date)})">
-      ${tapeHtml}
-      <div class="paper-mount rag-sheet">
-        <div class="print-media">
-          <img class="img-primary ${esc(photo.paperStyle)}" src="${esc(photo.src)}" alt="${esc(photo.title)}" />
+            aria-label="${esc(photo.title)} (${esc(photo.date)}) — drag corner to peel">
+      <div class="peelable peel-frame peel-frame--photo">
+        <img class="peel-real" src="${esc(photo.src)}" alt="Original photo: ${esc(photo.title)}" />
+        <div class="peel-top">
+          <img class="peel-art ${esc(photo.paperStyle)}" src="${esc(photo.src)}" alt="${esc(photo.title)}" />
           <div class="paper-grain-overlay" aria-hidden="true"></div>
-          <button type="button" class="peel-corner" data-peel-toggle title="Peel paper finish to view raw photo" aria-label="Peel paper filter">
-            <span class="peel-fold"></span>
-            <span class="peel-tag">raw</span>
-          </button>
         </div>
+        <div class="peel-flap-wrap" aria-hidden="true"><div class="peel-flap"></div></div>
+        <div class="peel-hit" title="Drag corner to peel off paper finish"></div>
       </div>
-      <figcaption class="print-caption">
-        <span class="print-date">${esc(photo.date)}</span>
-        <span class="print-title">${esc(photo.title)}</span>
+      <figcaption class="min-cap">
+        <span class="cap-title">${esc(photo.title)}</span>
+        <span class="cap-meta">${esc(photo.date)}</span>
       </figcaption>
     </figure>
   `;
 }
 
-function pageFolio(num, label, side) {
-  return `
-    <footer class="page-folio page-folio--${side}">
-      ${side === 'left'
-        ? `<span class="folio-num">${num}</span><span class="folio-label">${esc(label)}</span>`
-        : `<span class="folio-label">${esc(label)}</span><span class="folio-num">${num}</span>`}
-    </footer>
-  `;
+function folio(num, side) {
+  return `<footer class="page-num page-num--${side}">${num}</footer>`;
 }
 
-// Returns { leftHtml, rightHtml } for spreads 1..8 (Spread 0 is the closed linen cover)
 export function buildSpreadContent(spreadIndex, state = {}) {
   switch (spreadIndex) {
-    // ==================== SPREAD 1: COLOPHON & TABLE OF CONTENTS ====================
+    // ==================== SPREAD 1: FRONTISPIECE & CONTENTS ====================
     case 1:
       return {
         leftHtml: `
           <div class="page-inner page-colophon">
-            <div class="eyebrow">PRIVATE EDITION · 2024–2026</div>
-            <h2 class="spread-h2">Maggie</h2>
-            <p class="spread-sub">A Minimalist Paper Archive</p>
-            <div class="hairline"></div>
+            <div class="colophon-top">
+              <span class="eyebrow">2024 — 2026</span>
+              <h2 class="spread-h2">Maggie</h2>
+            </div>
             <div class="colophon-art">
-              ${renderArtPlate(ARTWORKS.origami, { size: 'compact', tape: 'corners', tilt: -0.6 })}
+              ${renderArtPlate(ARTWORKS.origami, { variant: 'compact' })}
             </div>
-            <p class="pencil-note colophon-dedication">
-              “Sunbeam squints, airplane ears, quiet car rides, and soft blanket naps since day one in January 2024 — pressed gently into cotton rag, ink, thread, and paper.”
+            <p class="colophon-note">
+              944 photographs &amp; 10 paper studies — grab any curled corner to peel back and reveal the real Maggie underneath.
             </p>
-            <div class="colophon-stamp">
-              <span>ARCHIVE NO. 01</span>
-              <span>944 REAL PHOTOS</span>
-              <span>10 ART PLATES</span>
-            </div>
-            ${pageFolio('01', 'Frontispiece', 'left')}
+            ${folio('01', 'left')}
           </div>
         `,
         rightHtml: `
           <div class="page-inner page-toc">
-            <div class="eyebrow">CONTENTS</div>
-            <h2 class="chapter-heading">Chapters &amp; Studies</h2>
-            <p class="chapter-intro">Click any chapter to turn directly there, or peel the corner of any plate to peek beneath the paper into the original photograph.</p>
+            <header class="page-head">
+              <span class="eyebrow">CONTENTS</span>
+              <h2 class="chapter-heading">Index</h2>
+            </header>
             <ol class="toc-list">
               ${CHAPTERS.slice(2).map((ch) => `
                 <li>
                   <button type="button" class="toc-row" data-goto="${ch.index}">
                     <span class="toc-roman">${ch.roman}</span>
-                    <span class="toc-main">
-                      <strong>${esc(ch.title)}</strong>
-                      <small>${esc(ch.subtitle)}</small>
-                    </span>
+                    <span class="toc-title">${esc(ch.title)}</span>
                     <span class="toc-dots" aria-hidden="true"></span>
-                    <span class="toc-pg">p. ${String(ch.index * 2 - 1).padStart(2, '0')}</span>
+                    <span class="toc-pg">${String(ch.index * 2 - 1).padStart(2, '0')}</span>
                   </button>
                 </li>
               `).join('')}
             </ol>
-            <div class="vellum-tip">
-              <span class="vellum-tip-label">STUDIO NOTE</span>
-              Every photograph in this book has been re-pressed onto warm rag paper. Tap any <em>peel</em> corner — or click a plate for the full loupe — to compare the paper art with the untouched original.
-            </div>
-            ${pageFolio('02', 'Contents', 'right')}
+            <p class="toc-whisper">Drag any bottom-right corner diagonally to peel back the paper.</p>
+            ${folio('02', 'right')}
           </div>
         `,
       };
@@ -149,264 +108,231 @@ export function buildSpreadContent(spreadIndex, state = {}) {
       return {
         leftHtml: `
           <div class="page-inner">
-            <header class="chapter-head">
-              <span class="chapter-num">CHAPTER I · JAN – FEB 2024</span>
+            <header class="page-head">
+              <span class="eyebrow">I · JAN – FEB 2024</span>
               <h2 class="chapter-heading">First Days Home</h2>
-              <p class="chapter-intro">Maggie arrived in late January 2024 and wasted zero time making every sunlit porch plank, blanket fold, and creek stone her own.</p>
             </header>
-            <div class="hero-plate-wrap">
-              ${renderArtPlate(ARTWORKS.gouache, {
-                size: 'hero',
-                tape: 'top',
-                tilt: -0.7,
-                showVellum: 'Feb 13, 2024 · her very first golden winter morning on the porch',
-              })}
+            <div class="slot-grow">
+              ${renderArtPlate(ARTWORKS.gouache, { variant: 'hero' })}
             </div>
-            ${pageFolio('03', 'Chapter I · First Days', 'left')}
+            ${folio('03', 'left')}
           </div>
         `,
         rightHtml: `
           <div class="page-inner">
-            <div class="eyebrow">DAY ONE &amp; FIRST ADVENTURES</div>
-            <div class="photo-trio-grid">
-              <div class="trio-wide">
-                ${renderPhotoPrint(MILESTONE_PHOTOS.p938, { variant: 'wide', tape: 'top', tilt: 0.6 })}
+            <header class="page-head page-head--quiet">
+              <span class="eyebrow">DAY ONE &amp; FIRST WEEKS</span>
+            </header>
+            <div class="grid-trio">
+              <div class="trio-top">
+                ${renderPhotoPrint(MILESTONE_PHOTOS.p938, { variant: 'wide' })}
               </div>
-              <div class="trio-pair">
-                ${renderPhotoPrint(MILESTONE_PHOTOS.p941, { variant: 'small', tape: 'left', tilt: -1.0 })}
-                ${renderPhotoPrint(MILESTONE_PHOTOS.p932, { variant: 'small', tape: 'top', tilt: 0.9 })}
+              <div class="trio-bot">
+                ${renderPhotoPrint(MILESTONE_PHOTOS.p941, { variant: 'sm' })}
+                ${renderPhotoPrint(MILESTONE_PHOTOS.p932, { variant: 'sm' })}
               </div>
             </div>
-            <p class="pencil-note margin-foot">
-              Jan 25, 2024 — already squinting for head scratches on day one, curled up by day two, and exploring mossy creek rocks by week two.
-            </p>
-            ${pageFolio('04', 'Jan – Feb 2024', 'right')}
+            ${folio('04', 'right')}
           </div>
         `,
       };
 
-    // ==================== SPREAD 3: CHAPTER II · THROUGH THE YEARS (2024 → 2025 → 2026) ====================
+    // ==================== SPREAD 3: CHAPTER II · THROUGH THE YEARS (2024 → 2026) ====================
     case 3:
       return {
         leftHtml: `
           <div class="page-inner">
-            <header class="chapter-head">
-              <span class="chapter-num">CHAPTER II · TIMELINE</span>
+            <header class="page-head">
+              <span class="eyebrow">II · 2024 – 2026</span>
               <h2 class="chapter-heading">Through the Years</h2>
-              <p class="chapter-intro">Across 944 captured moments from 2024 through 2026, her golden-biscuit coat, bright white chest, and curious backward glance never lost an ounce of charm.</p>
             </header>
-            <div class="hero-plate-wrap">
-              ${renderArtPlate(ARTWORKS.cutpaper, {
-                size: 'hero',
-                tape: 'corners',
-                tilt: 0.5,
-                showVellum: 'Layered Kozo washi & warm biscuit kraft collage',
-              })}
+            <div class="slot-grow">
+              ${renderArtPlate(ARTWORKS.cutpaper, { variant: 'hero' })}
             </div>
-            <div class="year-ruler" aria-label="Maggie archive timeline">
-              <span>JAN 2024</span><i></i><strong>2024</strong><i></i><strong>2025</strong><i></i><strong>2026</strong>
-            </div>
-            ${pageFolio('05', 'Chapter II · Timeline', 'left')}
+            ${folio('05', 'left')}
           </div>
         `,
         rightHtml: `
           <div class="page-inner">
-            <div class="eyebrow">MILESTONES · 2024 → 2026</div>
-            <div class="years-mosaic">
+            <header class="page-head page-head--quiet">
+              <span class="eyebrow">2024 · 2025 · 2026</span>
+            </header>
+            <div class="years-grid">
               <div class="year-row">
-                <span class="year-stamp">2024</span>
+                <span class="year-tag">2024</span>
                 <div class="year-pair">
-                  ${renderPhotoPrint(MILESTONE_PHOTOS.p934, { variant: 'mini', tape: 'top', tilt: -0.8 })}
-                  ${renderPhotoPrint(MILESTONE_PHOTOS.p879, { variant: 'mini', tape: 'left', tilt: 0.7 })}
+                  ${renderPhotoPrint(MILESTONE_PHOTOS.p934, { variant: 'mini' })}
+                  ${renderPhotoPrint(MILESTONE_PHOTOS.p879, { variant: 'mini' })}
                 </div>
               </div>
               <div class="year-row">
-                <span class="year-stamp">2025</span>
+                <span class="year-tag">2025</span>
                 <div class="year-pair">
-                  ${renderPhotoPrint(MILESTONE_PHOTOS.p400, { variant: 'mini', tape: 'left', tilt: 0.8 })}
-                  ${renderPhotoPrint(MILESTONE_PHOTOS.p353, { variant: 'mini', tape: 'top', tilt: -0.7 })}
+                  ${renderPhotoPrint(MILESTONE_PHOTOS.p400, { variant: 'mini' })}
+                  ${renderPhotoPrint(MILESTONE_PHOTOS.p353, { variant: 'mini' })}
                 </div>
               </div>
               <div class="year-row">
-                <span class="year-stamp">2026</span>
+                <span class="year-tag">2026</span>
                 <div class="year-pair">
-                  ${renderPhotoPrint(MILESTONE_PHOTOS.p232, { variant: 'mini', tape: 'top', tilt: -0.6 })}
-                  ${renderPhotoPrint(MILESTONE_PHOTOS.p58, { variant: 'mini', tape: 'left', tilt: 0.9 })}
+                  ${renderPhotoPrint(MILESTONE_PHOTOS.p232, { variant: 'mini' })}
+                  ${renderPhotoPrint(MILESTONE_PHOTOS.p58, { variant: 'mini' })}
                 </div>
               </div>
             </div>
-            ${pageFolio('06', '2024 · 2025 · 2026', 'right')}
+            ${folio('06', 'right')}
           </div>
         `,
       };
 
-    // ==================== SPREAD 4: CHAPTER III · SIGNATURE MAGGIE (QUIRKS & POSES) ====================
+    // ==================== SPREAD 4: CHAPTER III · SIGNATURE MAGGIE ====================
     case 4:
       return {
         leftHtml: `
           <div class="page-inner">
-            <header class="chapter-head">
-              <span class="chapter-num">CHAPTER III · FIELD STUDY</span>
+            <header class="page-head">
+              <span class="eyebrow">III · QUIRKS &amp; POSES</span>
               <h2 class="chapter-heading">Signature Maggie</h2>
-              <p class="chapter-intro">Her unmistakable vocabulary of poses: the rainbow sunbeam squint, horizontal airplane ears, stiff-paw couch flop, and regal sphinx.</p>
             </header>
-            <div class="hero-plate-wrap hero-plate-wrap--tall">
-              ${renderArtPlate(ARTWORKS.watercolor, {
-                size: 'tall',
-                tape: 'top',
-                tilt: -0.5,
-                showVellum: 'Notes: horizontal airplane ears · russet tear streaks · tail mid-wag',
-              })}
+            <div class="slot-grow slot-centered">
+              ${renderArtPlate(ARTWORKS.watercolor, { variant: 'tall' })}
             </div>
-            ${pageFolio('07', 'Chapter III · Quirks', 'left')}
+            ${folio('07', 'left')}
           </div>
         `,
         rightHtml: `
           <div class="page-inner">
-            <div class="eyebrow">NAP ARCHITECTURE &amp; SUNBEAMS</div>
-            <div class="split-vertical">
-              ${renderArtPlate(ARTWORKS.embroidery, { size: 'mid', tape: 'corners', tilt: 0.6 })}
-              <div class="trio-pair">
-                ${renderPhotoPrint(MILESTONE_PHOTOS.p458, { variant: 'small', tape: 'top', tilt: -0.8 })}
-                ${renderPhotoPrint(MILESTONE_PHOTOS.p890, { variant: 'small', tape: 'left', tilt: 0.9 })}
+            <header class="page-head page-head--quiet">
+              <span class="eyebrow">SIDE-FLOP · SPHINX · SUNBEAMS</span>
+            </header>
+            <div class="grid-trio">
+              <div class="trio-top">
+                ${renderArtPlate(ARTWORKS.embroidery, { variant: 'wide' })}
+              </div>
+              <div class="trio-bot">
+                ${renderPhotoPrint(MILESTONE_PHOTOS.p458, { variant: 'sm' })}
+                ${renderPhotoPrint(MILESTONE_PHOTOS.p890, { variant: 'sm' })}
               </div>
             </div>
-            ${pageFolio('08', 'Squint · Flop · Sphinx', 'right')}
+            ${folio('08', 'right')}
           </div>
         `,
       };
 
-    // ==================== SPREAD 5: CHAPTER IV · BIG OUTINGS & ADVENTURES ====================
+    // ==================== SPREAD 5: CHAPTER IV · BIG OUTINGS ====================
     case 5:
       return {
         leftHtml: `
           <div class="page-inner">
-            <header class="chapter-head">
-              <span class="chapter-num">CHAPTER IV · EXPEDITIONS</span>
+            <header class="page-head">
+              <span class="eyebrow">IV · EXPEDITIONS</span>
               <h2 class="chapter-heading">Big Outings</h2>
-              <p class="chapter-intro">Car-window breezes, lakeside docks, woodland hollow trees, and calm diplomatic standoffs with neighborhood ducks.</p>
             </header>
-            <div class="hero-plate-wrap">
-              ${renderArtPlate(ARTWORKS.cyanotype, {
-                size: 'hero',
-                tape: 'top',
-                tilt: -0.6,
-              })}
+            <div class="slot-grow">
+              ${renderArtPlate(ARTWORKS.cyanotype, { variant: 'hero' })}
             </div>
-            <div class="ticket-stub">
-              <span class="ticket-left">WINDOW SEAT · JAN 14, 2025</span>
-              <span class="ticket-right">EARS IN THE BREEZE</span>
-            </div>
-            ${pageFolio('09', 'Chapter IV · Outings', 'left')}
+            ${folio('09', 'left')}
           </div>
         `,
         rightHtml: `
           <div class="page-inner">
-            <div class="eyebrow">FIELD DISPATCHES</div>
-            <div class="outings-layout">
-              <div class="outings-riso">
-                ${renderArtPlate(ARTWORKS.risograph, { size: 'side', tape: 'corners', tilt: 0.6 })}
+            <header class="page-head page-head--quiet">
+              <span class="eyebrow">TRAILS · DUCKS · CAR RIDES</span>
+            </header>
+            <div class="grid-outings">
+              <div class="outings-left">
+                ${renderArtPlate(ARTWORKS.risograph, { variant: 'tall' })}
               </div>
-              <div class="outings-stack">
-                ${renderPhotoPrint(MILESTONE_PHOTOS.p630, { variant: 'strip', tape: 'left', tilt: -0.7 })}
-                ${renderPhotoPrint(MILESTONE_PHOTOS.p857, { variant: 'strip', tape: 'top', tilt: 0.8 })}
-                ${renderPhotoPrint(MILESTONE_PHOTOS.p546, { variant: 'strip', tape: 'left', tilt: -0.5 })}
+              <div class="outings-right">
+                ${renderPhotoPrint(MILESTONE_PHOTOS.p630, { variant: 'strip' })}
+                ${renderPhotoPrint(MILESTONE_PHOTOS.p857, { variant: 'strip' })}
+                ${renderPhotoPrint(MILESTONE_PHOTOS.p546, { variant: 'strip' })}
               </div>
             </div>
-            ${pageFolio('10', 'Road Trips & Trails', 'right')}
+            ${folio('10', 'right')}
           </div>
         `,
       };
 
-    // ==================== SPREAD 6: CHAPTER V · COZY SEASONS & TREATS ====================
+    // ==================== SPREAD 6: CHAPTER V · COZY SEASONS ====================
     case 6:
       return {
         leftHtml: `
           <div class="page-inner">
-            <header class="chapter-head">
-              <span class="chapter-num">CHAPTER V · INDOOR SEASONS</span>
-              <h2 class="chapter-heading">Cozy Seasons &amp; Treats</h2>
-              <p class="chapter-intro">Fresh autumn bandanas, blanket nests tucked nose-deep beside plushies, tight winter croissant curls, and prized chew sticks.</p>
+            <header class="page-head">
+              <span class="eyebrow">V · INDOOR SEASONS</span>
+              <h2 class="chapter-heading">Cozy Seasons</h2>
             </header>
-            <div class="hero-plate-wrap hero-plate-wrap--tall">
-              ${renderArtPlate(ARTWORKS.linocut, {
-                size: 'tall',
-                tape: 'corners',
-                tilt: 0.5,
-                showVellum: 'Two-block hand-carved terracotta paisley bandana study',
-              })}
+            <div class="slot-grow slot-centered">
+              ${renderArtPlate(ARTWORKS.linocut, { variant: 'tall' })}
             </div>
-            ${pageFolio('11', 'Chapter V · Cozy Seasons', 'left')}
+            ${folio('11', 'left')}
           </div>
         `,
         rightHtml: `
           <div class="page-inner">
-            <div class="eyebrow">BLANKETS, BOWS &amp; SNACKS</div>
-            <div class="cozy-grid">
-              ${renderPhotoPrint(MILESTONE_PHOTOS.p433, { variant: 'quad', tape: 'top', tilt: -0.9 })}
-              ${renderPhotoPrint(MILESTONE_PHOTOS.p50, { variant: 'quad', tape: 'left', tilt: 0.8 })}
-              ${renderPhotoPrint(MILESTONE_PHOTOS.p596, { variant: 'quad', tape: 'left', tilt: 0.7 })}
-              ${renderPhotoPrint(MILESTONE_PHOTOS.p848, { variant: 'quad', tape: 'top', tilt: -0.7 })}
+            <header class="page-head page-head--quiet">
+              <span class="eyebrow">BLANKIES · BOWS · TREATS</span>
+            </header>
+            <div class="grid-quad">
+              ${renderPhotoPrint(MILESTONE_PHOTOS.p433, { variant: 'quad' })}
+              ${renderPhotoPrint(MILESTONE_PHOTOS.p50, { variant: 'quad' })}
+              ${renderPhotoPrint(MILESTONE_PHOTOS.p596, { variant: 'quad' })}
+              ${renderPhotoPrint(MILESTONE_PHOTOS.p848, { variant: 'quad' })}
             </div>
-            <p class="pencil-note margin-foot">
-              Certified blanket architect — always burrowed one layer deeper than expected.
-            </p>
-            ${pageFolio('12', 'Bandanas & Blankies', 'right')}
+            ${folio('12', 'right')}
           </div>
         `,
       };
 
-    // ==================== SPREAD 7: CHAPTER VI · MAGGIE IN 8 ART MEDIUMS (GALLERY EXHIBITION) ====================
+    // ==================== SPREAD 7: CHAPTER VI · MAGGIE IN 8 MEDIUMS ====================
     case 7: {
-      const renderGalleryItem = (item) => `
+      const renderMedium = (item) => `
         <figure class="medium-card" data-inspect-type="art" data-inspect-id="${esc(item.id)}" tabindex="0" role="button"
-                aria-label="Inspect Plate ${item.num}: ${esc(item.medium)}">
-          <div class="medium-frame">
-            <img class="img-primary" src="${esc(item.artSrc)}" alt="${esc(item.title)} — ${esc(item.medium)}" />
-            <img class="img-peel" src="${esc(item.origSrc)}" alt="${esc(item.origCaption)}" />
-            <button type="button" class="peel-corner peel-corner--sm" data-peel-toggle title="Peel to compare original Maggie photo" aria-label="Peel to compare original">
-              <span class="peel-fold"></span>
-              <span class="peel-tag">peel</span>
-            </button>
+                aria-label="Plate ${item.num}: ${esc(item.medium)} — drag corner to peel">
+          <div class="peelable peel-frame peel-frame--art">
+            <img class="peel-real" src="${esc(item.origSrc)}" alt="${esc(item.origCaption)}" />
+            <div class="peel-top">
+              <img class="peel-art" src="${esc(item.artSrc)}" alt="${esc(item.title)} — ${esc(item.medium)}" />
+            </div>
+            <div class="peel-flap-wrap" aria-hidden="true"><div class="peel-flap"></div></div>
+            <div class="peel-hit" title="Drag corner to peel back"></div>
           </div>
-          <figcaption class="medium-meta">
-            <span class="medium-num">${item.num}</span>
-            <span class="medium-name">${esc(item.mediumShort)}</span>
+          <figcaption class="min-cap">
+            <span class="cap-title">${esc(item.mediumShort)}</span>
+            <span class="cap-meta">${item.num}</span>
           </figcaption>
         </figure>
       `;
 
       return {
         leftHtml: `
-          <div class="page-inner page-gallery">
-            <header class="chapter-head chapter-head--tight">
-              <span class="chapter-num">CHAPTER VI · EXHIBITION</span>
-              <h2 class="chapter-heading">Maggie in 8 Mediums</h2>
-              <p class="chapter-intro">Plates 01–04 · Tap any study for the split-compare loupe, or peel a corner to reveal the source photo.</p>
+          <div class="page-inner">
+            <header class="page-head">
+              <span class="eyebrow">VI · EXHIBITION</span>
+              <h2 class="chapter-heading">8 Art Mediums</h2>
             </header>
-            <div class="mediums-grid">
-              ${EIGHT_MEDIUMS.slice(0, 4).map(renderGalleryItem).join('')}
+            <div class="grid-quad">
+              ${EIGHT_MEDIUMS.slice(0, 4).map(renderMedium).join('')}
             </div>
-            ${pageFolio('13', 'Plates 01–04', 'left')}
+            ${folio('13', 'left')}
           </div>
         `,
         rightHtml: `
-          <div class="page-inner page-gallery">
-            <header class="chapter-head chapter-head--tight">
-              <span class="chapter-num">PLATES 05–08 · MIXED PAPER</span>
-              <h2 class="chapter-heading">Tactile Studies</h2>
-              <p class="chapter-intro">Oil pastel, satin-stitched linen, 2-color risograph, and hand-torn Japanese washi collage.</p>
+          <div class="page-inner">
+            <header class="page-head page-head--quiet">
+              <span class="eyebrow">PLATES 05 – 08</span>
             </header>
-            <div class="mediums-grid">
-              ${EIGHT_MEDIUMS.slice(4, 8).map(renderGalleryItem).join('')}
+            <div class="grid-quad">
+              ${EIGHT_MEDIUMS.slice(4, 8).map(renderMedium).join('')}
             </div>
-            ${pageFolio('14', 'Plates 05–08', 'right')}
+            ${folio('14', 'right')}
           </div>
         `,
       };
     }
 
-    // ==================== SPREAD 8: CHAPTER VII · THE BACK-POCKET ARCHIVE (950 PHOTOS IN PAPER) ====================
+    // ==================== SPREAD 8: CHAPTER VII · BACK-POCKET ARCHIVE ====================
     case 8: {
       const drawn = state.drawnItem || null;
       const finish = state.pocketFinish || 'paper-rag';
@@ -428,98 +354,83 @@ export function buildSpreadContent(spreadIndex, state = {}) {
         ['2026', '2026'],
       ];
 
-      const drawnCardHtml = drawn
+      const drawnHtml = drawn
         ? `
-          <div class="drawn-stage">
-            <figure class="drawn-print" data-inspect-type="archive" data-archive-id="${drawn.id}" tabindex="0" role="button">
-              <span class="washi-tape tape-top" aria-hidden="true"></span>
-              <div class="paper-mount rag-sheet">
-                <div class="print-media drawn-media">
-                  <img class="img-primary ${esc(finish)}" src="${esc(drawn.u)}=w700" alt="Maggie archive photo #${drawn.id} (${esc(drawn.d)})" />
-                  <div class="paper-grain-overlay" aria-hidden="true"></div>
-                  <button type="button" class="peel-corner" data-peel-toggle title="Peel paper filter to view original photo">
-                    <span class="peel-fold"></span>
-                    <span class="peel-tag">raw</span>
-                  </button>
-                </div>
+          <figure class="drawn-print" data-inspect-type="archive" data-archive-id="${drawn.id}" tabindex="0" role="button">
+            <div class="peelable peel-frame peel-frame--photo">
+              <img class="peel-real" src="${esc(drawn.u)}=w750" alt="Real Maggie photo #${drawn.id}" />
+              <div class="peel-top">
+                <img class="peel-art ${esc(finish)}" src="${esc(drawn.u)}=w750" alt="Maggie #${drawn.id} in paper finish" />
+                <div class="paper-grain-overlay" aria-hidden="true"></div>
               </div>
-              <figcaption class="print-caption">
-                <span class="print-date">${esc(drawn.dateLabel)} · #${drawn.id}</span>
-                <span class="print-title">${esc(finishes.find((f) => f[0] === finish)?.[1] || 'Cotton Rag')} Paper Print</span>
-              </figcaption>
-            </figure>
-          </div>
+              <div class="peel-flap-wrap" aria-hidden="true"><div class="peel-flap"></div></div>
+              <div class="peel-hit" title="Drag corner to peel back to original color"></div>
+            </div>
+            <figcaption class="min-cap">
+              <span class="cap-title">${esc(drawn.dateLabel)}</span>
+              <span class="cap-meta">#${drawn.id}</span>
+            </figcaption>
+          </figure>
         `
-        : `<div class="drawn-stage drawn-empty">Opening the archive pocket…</div>`;
+        : `<div class="drawn-empty">Opening archive…</div>`;
 
       const pinnedHtml = pinned.map((item, idx) => `
-        <figure class="pinned-card" style="--tilt:${idx % 2 === 0 ? -0.9 : 0.8}deg"
-                data-inspect-type="archive" data-archive-id="${item.id}" data-archive-finish="${esc(item.finish)}" tabindex="0" role="button">
-          <span class="washi-tape tape-top ${idx % 2 ? 'tape-sage' : 'tape-biscuit'}" aria-hidden="true"></span>
-          <button type="button" class="unpin-btn" data-unpin-idx="${idx}" title="Remove from keepsake page" aria-label="Remove print">×</button>
-          <div class="paper-mount rag-sheet">
-            <div class="print-media">
-              <img class="img-primary ${esc(item.finish)}" src="${esc(item.u)}=w520" alt="Pinned Maggie photo #${item.id}" />
+        <figure class="pinned-card" data-inspect-type="archive" data-archive-id="${item.id}" data-archive-finish="${esc(item.finish)}" tabindex="0" role="button">
+          <button type="button" class="unpin-btn" data-unpin-idx="${idx}" title="Remove print" aria-label="Remove">×</button>
+          <div class="peelable peel-frame peel-frame--photo">
+            <img class="peel-real" src="${esc(item.u)}=w540" alt="Real Maggie #${item.id}" />
+            <div class="peel-top">
+              <img class="peel-art ${esc(item.finish)}" src="${esc(item.u)}=w540" alt="Pinned Maggie #${item.id}" />
               <div class="paper-grain-overlay" aria-hidden="true"></div>
-              <button type="button" class="peel-corner peel-corner--sm" data-peel-toggle title="Peel to raw photo">
-                <span class="peel-fold"></span>
-                <span class="peel-tag">raw</span>
-              </button>
             </div>
+            <div class="peel-flap-wrap" aria-hidden="true"><div class="peel-flap"></div></div>
+            <div class="peel-hit" title="Drag corner to peel"></div>
           </div>
-          <figcaption class="print-caption">
-            <span class="print-date">${esc(item.dateLabel)}</span>
-            <span class="print-title">#${item.id} · ${esc(item.finishLabel)}</span>
+          <figcaption class="min-cap">
+            <span class="cap-title">${esc(item.dateLabel)}</span>
+            <span class="cap-meta">${esc(item.finishLabel)}</span>
           </figcaption>
         </figure>
       `).join('');
 
       return {
         leftHtml: `
-          <div class="page-inner page-pocket">
-            <header class="chapter-head chapter-head--tight">
-              <span class="chapter-num">CHAPTER VII · 944 REAL PHOTOS</span>
+          <div class="page-inner">
+            <header class="page-head">
+              <span class="eyebrow">VII · 944 ARCHIVE PRINTS</span>
               <h2 class="chapter-heading">The Back Pocket</h2>
-              <p class="chapter-intro">Draw any real Maggie photo from the 2024–2026 archive, freshly pressed into your choice of paper finish.</p>
             </header>
 
-            <div class="pocket-controls">
-              <div class="chip-row" role="group" aria-label="Filter archive era">
-                ${eras.map(([k, lbl]) => `<button type="button" class="paper-chip ${era === k ? 'is-active' : ''}" data-pocket-era="${k}">${lbl}</button>`).join('')}
+            <div class="pocket-filters">
+              <div class="chip-row" role="group" aria-label="Era">
+                ${eras.map(([k, lbl]) => `<button type="button" class="min-chip ${era === k ? 'is-active' : ''}" data-pocket-era="${k}">${lbl}</button>`).join('')}
               </div>
-              <div class="chip-row" role="group" aria-label="Paper print finish">
-                ${finishes.map(([k, lbl]) => `<button type="button" class="paper-chip ${finish === k ? 'is-active' : ''}" data-pocket-finish="${k}">${lbl}</button>`).join('')}
+              <div class="chip-row" role="group" aria-label="Paper finish">
+                ${finishes.map(([k, lbl]) => `<button type="button" class="min-chip ${finish === k ? 'is-active' : ''}" data-pocket-finish="${k}">${lbl}</button>`).join('')}
               </div>
             </div>
 
-            ${drawnCardHtml}
-
-            <div class="pocket-envelope">
-              <div class="pocket-stitch" aria-hidden="true"></div>
-              <div class="pocket-actions">
-                <button type="button" class="btn-paper btn-paper--primary" data-pocket-draw>Draw Fresh Print</button>
-                <button type="button" class="btn-paper" data-pocket-pin>Pin to Page →</button>
-              </div>
+            <div class="drawn-wrap">
+              ${drawnHtml}
             </div>
-            ${pageFolio('15', 'Archive Pocket', 'left')}
+
+            <div class="pocket-bar">
+              <button type="button" class="btn-min btn-min--ink" data-pocket-draw>Draw New Print</button>
+              <button type="button" class="btn-min" data-pocket-pin>Pin to Page →</button>
+            </div>
+            ${folio('15', 'left')}
           </div>
         `,
         rightHtml: `
-          <div class="page-inner page-keepsake">
-            <header class="chapter-head chapter-head--tight">
-              <span class="chapter-num">PERSONAL KEEPSAKE SHEET</span>
-              <h2 class="chapter-heading">Your Pinned Prints</h2>
-              <p class="chapter-intro">Tape up to 4 favorite paper-pressed Maggie moments onto the back sheet (saved automatically).</p>
+          <div class="page-inner">
+            <header class="page-head">
+              <span class="eyebrow">KEEPSAKE SHEET</span>
+              <h2 class="chapter-heading">Pinned Prints</h2>
             </header>
-            <div class="keepsake-grid">
+            <div class="grid-quad">
               ${pinnedHtml}
             </div>
-            <div class="closing-seal">
-              <span class="seal-line"></span>
-              <span class="seal-text">FINIS · MAGGIE PAPER ARCHIVE · 2024–2026</span>
-              <span class="seal-line"></span>
-            </div>
-            ${pageFolio('16', 'Keepsake Sheet', 'right')}
+            ${folio('16', 'right')}
           </div>
         `,
       };

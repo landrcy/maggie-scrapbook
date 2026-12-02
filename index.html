@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Maggie — A Paper Archive (2024–2026)</title>
-  <meta name="description" content="A minimalist papery fine-art scrapbook celebrating Maggie across the years (2024–2026) through bespoke multi-medium paper artworks and archival rag-paper photographs." />
+  <meta name="description" content="A minimalist papery fine-art scrapbook celebrating Maggie (2024–2026) with physical drag-to-peel paper artworks, multi-medium Maggie studies, and 944 archival rag-paper photographs." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Procedural SVG Paper Filters (Cyanotype & Subtle Cotton Grain) -->
+  <!-- Procedural SVG Paper Filters -->
   <svg class="svg-defs" aria-hidden="true" focusable="false">
     <defs>
       <filter id="fx-cyano" color-interpolation-filters="sRGB">
@@ -31,63 +31,57 @@
     </defs>
   </svg>
 
-  <!-- Sunlit Linen Studio Tabletop -->
+  <!-- Sunlit Woven Linen Tabletop -->
   <div class="studio-desk">
-    <!-- Whisper-Quiet Top Bar -->
-    <header class="top-bar">
-      <button type="button" class="brand-mark" id="brandHomeBtn" title="Return to Linen Cover">
-        <span class="brand-title">Maggie</span>
-        <span class="brand-sep">·</span>
-        <span class="brand-sub">Paper Archive 2024–2026</span>
+    <!-- Whisper-Quiet Floating Corner Controls (zero chrome bars eating book height!) -->
+    <button type="button" class="corner-brand" id="brandHomeBtn" title="Return to linen cover">Maggie</button>
+
+    <div class="corner-tools">
+      <span class="spread-counter" id="spreadCounter">COVER</span>
+      <button type="button" class="sound-btn" id="soundToggleBtn" aria-pressed="true" title="Toggle soft paper sound">
+        <span class="sound-dot" aria-hidden="true"></span>
+        <span id="soundLabel">Sound</span>
       </button>
+    </div>
 
-      <div class="top-tools">
-        <span class="spread-counter" id="spreadCounter">COVER</span>
-        <button type="button" class="icon-pill" id="soundToggleBtn" aria-pressed="true" title="Toggle soft paper page-turn sound">
-          <span class="sound-dot" aria-hidden="true"></span>
-          <span id="soundLabel">Paper Sound: On</span>
-        </button>
-      </div>
-    </header>
+    <!-- Side Turn Chevrons Flanking the Book -->
+    <button type="button" class="side-nav side-nav--prev" id="prevBtn" aria-label="Previous spread" title="Previous page (←)" disabled>‹</button>
+    <button type="button" class="side-nav side-nav--next" id="nextBtn" aria-label="Next spread" title="Next page (→)">›</button>
 
-    <!-- Physical Book Stage -->
+    <!-- Oversized Physical Book Arena -->
     <main class="book-arena" aria-label="Interactive Maggie Paper Scrapbook">
       <div class="book-stage is-closed" id="bookStage">
 
-        <!-- CLOSED HARDCOVER (Spread 0) -->
-        <section class="hardcover" id="hardcover" role="button" tabindex="0" aria-label="Open Maggie's Paper Archive scrapbook">
+        <!-- CLOSED LINEN HARDCOVER (Spread 0) -->
+        <section class="hardcover" id="hardcover" role="button" tabindex="0" aria-label="Open Maggie's Paper Archive">
           <div class="cover-spine-rib" aria-hidden="true"></div>
           <div class="cover-deboss">
-            <div class="cover-top-meta">PRIVATE PAPER ARCHIVE · VOL. I</div>
+            <div class="cover-top-meta">PAPER ARCHIVE · VOL. I</div>
             <div class="cover-emblem-wrap">
               <img src="assets/art/cover_emblem.jpg" alt="Blind-embossed cut-paper relief silhouette of Maggie" />
             </div>
-            <h1 class="cover-title">Maggie</h1>
-            <p class="cover-subtitle">Through the Years &amp; Paper Mediums</p>
-            <div class="cover-years">2024 — 2026</div>
-            <span class="cover-open-cue">Open Book →</span>
+            <div class="cover-titles">
+              <h1 class="cover-title">Maggie</h1>
+              <div class="cover-years">2024 — 2026</div>
+            </div>
+            <span class="cover-open-cue">Open →</span>
           </div>
-          <div class="cover-ribbon" aria-hidden="true"></div>
           <div class="cover-page-edge" aria-hidden="true"></div>
         </section>
 
         <!-- OPEN TWO-PAGE ART BOOK (Spreads 1–8) -->
         <div class="open-book" id="openBook" aria-hidden="true">
-          <!-- Dynamic Stacked Page Thickness Left & Right -->
           <div class="page-stack page-stack--left" id="stackLeft" aria-hidden="true"></div>
           <div class="page-stack page-stack--right" id="stackRight" aria-hidden="true"></div>
 
-          <!-- Left Page (Verso) -->
           <article class="book-page book-page--left" id="pageLeft"></article>
 
-          <!-- Sewn Binding Gutter -->
           <div class="book-gutter" aria-hidden="true">
             <span class="thread-stitch"></span>
             <span class="thread-stitch"></span>
             <span class="thread-stitch"></span>
           </div>
 
-          <!-- Right Page (Recto) -->
           <article class="book-page book-page--right" id="pageRight"></article>
 
           <!-- Real 3D Double-Sided Turning Leaf -->
@@ -96,68 +90,49 @@
             <div class="flip-face flip-face--back" id="flipBack"></div>
           </div>
 
-          <!-- Invisible Edge Click Zones for Natural Book-Corner Turning -->
-          <button type="button" class="corner-turn corner-turn--prev" id="cornerPrev" aria-label="Turn to previous spread" title="Previous page (←)"></button>
-          <button type="button" class="corner-turn corner-turn--next" id="cornerNext" aria-label="Turn to next spread" title="Next page (→)"></button>
-
-          <!-- Staggered Die-Cut Washi Chapter Tabs -->
+          <!-- Staggered Minimalist Washi Chapter Tabs -->
           <nav class="chapter-tabs" id="chapterTabs" aria-label="Scrapbook chapters"></nav>
-
-          <!-- Hanging Terracotta Bookmark Ribbon -->
-          <div class="open-ribbon" aria-hidden="true"></div>
         </div>
       </div>
     </main>
 
-    <!-- Quiet Minimalist Bottom Reading Bar -->
-    <footer class="bottom-bar">
-      <button type="button" class="nav-pill" id="prevBtn" disabled>← Previous</button>
-      <div class="chapter-readout">
-        <strong id="chapterName">Linen Cover</strong>
-        <span id="chapterHint">Click the cover or press → to open</span>
-      </div>
-      <button type="button" class="nav-pill nav-pill--next" id="nextBtn">Open Book →</button>
-    </footer>
+    <!-- Single-Line Whisper Footer Hint -->
+    <div class="whisper-hint" id="whisperHint">Click cover or press → · Drag any curled photo corner to peel</div>
   </div>
 
-  <!-- Archival Specimen Loupe & Split-Compare Modal -->
+  <!-- Minimalist Archival Specimen Loupe with Interactive Drag-to-Peel -->
   <div class="loupe-backdrop" id="loupe" hidden>
     <div class="loupe-sheet" role="dialog" aria-modal="true" aria-labelledby="loupeTitle">
-      <button type="button" class="loupe-close" id="loupeCloseBtn" aria-label="Close specimen sheet">×</button>
+      <button type="button" class="loupe-close" id="loupeCloseBtn" aria-label="Close">×</button>
 
       <div class="loupe-media-col">
-        <div class="loupe-frame" id="loupeCompare">
-          <img class="loupe-img loupe-img--base" id="loupeArtImg" alt="" />
-          <div class="loupe-orig-clip" id="loupeOrigClip">
-            <img class="loupe-img loupe-img--orig" id="loupeOrigImg" alt="" />
+        <div class="loupe-peel peelable" id="loupePeel" data-peel-init="0.11">
+          <img class="peel-real loupe-img" id="loupeOrigImg" alt="" />
+          <div class="peel-top">
+            <img class="peel-art loupe-img" id="loupeArtImg" alt="" />
+            <div class="paper-grain-overlay" id="loupeGrain" aria-hidden="true"></div>
           </div>
-          <div class="loupe-divider" id="loupeDivider" aria-hidden="true">
-            <span class="loupe-handle">↔</span>
-          </div>
-          <span class="loupe-tag loupe-tag--left" id="loupeTagLeft">Paper Art</span>
-          <span class="loupe-tag loupe-tag--right" id="loupeTagRight">Original Photo</span>
+          <div class="peel-flap-wrap" aria-hidden="true"><div class="peel-flap"></div></div>
+          <div class="peel-hit" title="Drag corner to peel back"></div>
         </div>
-
-        <div class="loupe-slider-row">
-          <span class="mono-sm">Paper Edition</span>
-          <input type="range" id="loupeSlider" min="0" max="100" value="0" aria-label="Compare paper artwork with original photograph" />
-          <span class="mono-sm">Original Photo</span>
+        <div class="loupe-peel-bar">
+          <span class="mono-xs" id="loupeTagLeft">Paper Edition</span>
+          <input type="range" id="loupeSlider" min="0" max="100" value="11" aria-label="Peel back paper edition to reveal original Maggie photo" />
+          <span class="mono-xs" id="loupeTagRight">Real Maggie</span>
         </div>
       </div>
 
       <div class="loupe-info-col">
         <div class="eyebrow" id="loupeEyebrow">PLATE SPECIMEN</div>
-        <h2 class="loupe-title" id="loupeTitle">Sunbeam Airplane-Ear Squint</h2>
-        <div class="loupe-meta-list">
-          <div class="meta-pair"><span>Medium</span><strong id="loupeMedium">Watercolor Wash</strong></div>
-          <div class="meta-pair"><span>Paper Stock</span><strong id="loupePaper">300gsm Arches cold-press</strong></div>
-          <div class="meta-pair"><span>Archival Date</span><strong id="loupeDate">Iconic Expression</strong></div>
+        <h2 class="loupe-title" id="loupeTitle">Golden Winter Porch</h2>
+        <div class="loupe-meta">
+          <span id="loupeMedium">Matte Gouache</span>
+          <span>·</span>
+          <span id="loupeDate">Feb 13, 2024</span>
         </div>
+        <p class="loupe-spec" id="loupePaper"></p>
         <p class="loupe-note" id="loupeNote"></p>
-        <p class="pencil-note loupe-orig-cap" id="loupeOrigCap"></p>
-        <div class="loupe-actions">
-          <button type="button" class="btn-paper btn-paper--primary" id="loupeToggleBtn">Peel to Original Photo</button>
-        </div>
+        <button type="button" class="btn-min" id="loupeToggleBtn">Peel Back Fully</button>
       </div>
     </div>
   </div>

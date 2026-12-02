@@ -1,10 +1,11 @@
 // Maggie — A Paper Archive (2024–2026)
-// Interactive physical book engine, 3D paper-flip transitions, specimen loupe split-compare,
-// and 944-photo Back-Pocket paper print drawer.
+// Oversized minimalist physical paper book with 3D turning leaves, true interactive drag-to-peel corners,
+// full-screen specimen loupe, and 944-photo Back-Pocket archive drawer.
 
 import { ARTWORKS, MILESTONE_PHOTOS, CHAPTERS } from './data.js';
 import { buildSpreadContent } from './renderSpreads.js';
 import { paperAudio } from './audio.js';
+import { initPeelables, bindPeelDelegation, applyPeelVisual, animatePeelTo } from './peel.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -13,7 +14,7 @@ const FINISH_LABELS = {
   'paper-riso': 'Risograph',
   'paper-cyano': 'Cyanotype',
   'paper-charcoal': 'Charcoal',
-  'paper-sepia': 'Pressed Sepia',
+  'paper-sepia': 'Sepia',
 };
 
 const STORAGE_KEY = 'maggie_paper_archive_pinned_v2';
@@ -27,7 +28,7 @@ function fmtDate(iso) {
 }
 
 const state = {
-  spread: 0, // 0 = closed cover, 1..8 = open spreads
+  spread: 0,
   isTurning: false,
   archive: [],
   pocketEra: 'all',
@@ -35,7 +36,6 @@ const state = {
   drawnItem: null,
   pinned: [],
   loupeOpen: false,
-  loupePct: 0,
 };
 
 const dom = {
@@ -52,22 +52,18 @@ const dom = {
   tabs: $('chapterTabs'),
   prevBtn: $('prevBtn'),
   nextBtn: $('nextBtn'),
-  cornerPrev: $('cornerPrev'),
-  cornerNext: $('cornerNext'),
-  chapterName: $('chapterName'),
-  chapterHint: $('chapterHint'),
   spreadCounter: $('spreadCounter'),
+  whisperHint: $('whisperHint'),
   soundBtn: $('soundToggleBtn'),
   soundLabel: $('soundLabel'),
   brandHomeBtn: $('brandHomeBtn'),
   // Loupe
   loupe: $('loupe'),
   loupeCloseBtn: $('loupeCloseBtn'),
-  loupeCompare: $('loupeCompare'),
+  loupePeel: $('loupePeel'),
   loupeArtImg: $('loupeArtImg'),
   loupeOrigImg: $('loupeOrigImg'),
-  loupeOrigClip: $('loupeOrigClip'),
-  loupeDivider: $('loupeDivider'),
+  loupeGrain: $('loupeGrain'),
   loupeTagLeft: $('loupeTagLeft'),
   loupeTagRight: $('loupeTagRight'),
   loupeSlider: $('loupeSlider'),
@@ -77,13 +73,12 @@ const dom = {
   loupePaper: $('loupePaper'),
   loupeDate: $('loupeDate'),
   loupeNote: $('loupeNote'),
-  loupeOrigCap: $('loupeOrigCap'),
   loupeToggleBtn: $('loupeToggleBtn'),
 };
 
 function buildChapterTabs() {
   dom.tabs.innerHTML = CHAPTERS.slice(1).map((ch) => `
-    <button type="button" class="chapter-tab" data-tab-index="${ch.index}" title="${ch.title} — ${ch.subtitle}">
+    <button type="button" class="chapter-tab" data-tab-index="${ch.index}" title="${ch.title}">
       ${ch.tab}
     </button>
   `).join('');
@@ -91,26 +86,20 @@ function buildChapterTabs() {
 
 function updateChrome() {
   const ch = CHAPTERS[state.spread] || CHAPTERS[0];
-  dom.chapterName.textContent = ch.title;
-
   if (state.spread === 0) {
     dom.spreadCounter.textContent = 'COVER';
-    dom.chapterHint.textContent = 'Click the linen cover or press → to open';
+    dom.whisperHint.textContent = 'Click cover or press → · Drag any curled photo corner to peel';
     dom.prevBtn.disabled = true;
     dom.nextBtn.disabled = false;
-    dom.nextBtn.textContent = 'Open Book →';
   } else {
-    dom.spreadCounter.textContent = `SPREAD 0${state.spread} / 0${CHAPTERS.length - 1}`;
-    dom.chapterHint.textContent = `${ch.subtitle} · Tap any plate to inspect & peel`;
+    dom.spreadCounter.textContent = `0${state.spread} / 0${CHAPTERS.length - 1}`;
+    dom.whisperHint.textContent = `${ch.title} · Drag any curled corner to peel back & reveal real Maggie`;
     dom.prevBtn.disabled = false;
-    dom.prevBtn.textContent = state.spread === 1 ? '← Cover' : '← Previous';
     dom.nextBtn.disabled = state.spread >= CHAPTERS.length - 1;
-    dom.nextBtn.textContent = state.spread >= CHAPTERS.length - 1 ? 'End of Archive' : 'Next Page →';
   }
 
-  // Dynamic outer paper-edge stack thickness reflects where you are in the physical book
-  const leftThickness = Math.max(3, Math.round(3 + state.spread * 1.15));
-  const rightThickness = Math.max(3, Math.round(3 + (CHAPTERS.length - 1 - state.spread) * 1.15));
+  const leftThickness = Math.max(3, Math.round(3 + state.spread * 1.1));
+  const rightThickness = Math.max(3, Math.round(3 + (CHAPTERS.length - 1 - state.spread) * 1.1));
   dom.stackLeft.style.width = `${leftThickness}px`;
   dom.stackRight.style.width = `${rightThickness}px`;
 
@@ -124,13 +113,13 @@ function renderCurrentSpread() {
   const { leftHtml, rightHtml } = buildSpreadContent(state.spread, state);
   dom.pageLeft.innerHTML = leftHtml;
   dom.pageRight.innerHTML = rightHtml;
+  requestAnimationFrame(() => initPeelables(dom.openBook));
 }
 
 function goToSpread(target, { instant = false } = {}) {
   const clamped = Math.max(0, Math.min(CHAPTERS.length - 1, target));
   if (clamped === state.spread || state.isTurning) return;
 
-  // Closing the book back to the linen hardcover
   if (clamped === 0) {
     paperAudio.playPageTurn();
     state.spread = 0;
@@ -141,14 +130,13 @@ function goToSpread(target, { instant = false } = {}) {
     return;
   }
 
-  // Opening from closed linen cover
   if (state.spread === 0) {
     paperAudio.playPageTurn();
     state.spread = clamped;
-    renderCurrentSpread();
     if (instant) {
       dom.stage.classList.remove('is-closed', 'is-opening');
       dom.openBook.setAttribute('aria-hidden', 'false');
+      renderCurrentSpread();
       updateChrome();
       return;
     }
@@ -157,13 +145,13 @@ function goToSpread(target, { instant = false } = {}) {
     setTimeout(() => {
       dom.stage.classList.remove('is-closed', 'is-opening');
       dom.openBook.setAttribute('aria-hidden', 'false');
+      renderCurrentSpread();
       updateChrome();
       state.isTurning = false;
-    }, 340);
+    }, 320);
     return;
   }
 
-  // Turning between two open spreads with a real 3D double-sided paper leaf
   const goingForward = clamped > state.spread;
   const isCompactMobile = window.matchMedia('(max-width: 860px)').matches;
 
@@ -186,16 +174,18 @@ function goToSpread(target, { instant = false } = {}) {
   if (goingForward) {
     dom.flipFront.innerHTML = oldRightHtml;
     dom.flipBack.innerHTML = nextContent.leftHtml;
-    // Immediately reveal the incoming right page underneath the turning leaf
     dom.pageRight.innerHTML = nextContent.rightHtml;
+    initPeelables(dom.flipLeaf);
+    initPeelables(dom.pageRight);
     dom.flipLeaf.classList.remove('is-flipping-prev', 'is-flipping-next');
     void dom.flipLeaf.offsetWidth;
     dom.flipLeaf.classList.add('is-flipping-next');
   } else {
     dom.flipFront.innerHTML = oldLeftHtml;
     dom.flipBack.innerHTML = nextContent.rightHtml;
-    // Immediately reveal the incoming left page underneath the turning leaf
     dom.pageLeft.innerHTML = nextContent.leftHtml;
+    initPeelables(dom.flipLeaf);
+    initPeelables(dom.pageLeft);
     dom.flipLeaf.classList.remove('is-flipping-prev', 'is-flipping-next');
     void dom.flipLeaf.offsetWidth;
     dom.flipLeaf.classList.add('is-flipping-prev');
@@ -207,11 +197,12 @@ function goToSpread(target, { instant = false } = {}) {
   setTimeout(() => {
     dom.pageLeft.innerHTML = nextContent.leftHtml;
     dom.pageRight.innerHTML = nextContent.rightHtml;
+    initPeelables(dom.openBook);
     dom.flipLeaf.classList.remove('is-flipping-next', 'is-flipping-prev');
     dom.flipFront.innerHTML = '';
     dom.flipBack.innerHTML = '';
     state.isTurning = false;
-  }, 630);
+  }, 600);
 }
 
 // ==================== BACK-POCKET ARCHIVE (944 REAL MAGGIE PHOTOS · 2024–2026) ====================
@@ -252,7 +243,6 @@ function initPinnedDefaults() {
     }
   } catch (_) {}
 
-  // Pre-curate 3 genuine 2024–2025 Maggie keepsake prints so the back sheet feels warm immediately
   const starterSpecs = [
     { id: 941, finish: 'paper-rag' },
     { id: 879, finish: 'paper-sepia' },
@@ -298,16 +288,16 @@ function unpinAt(idx) {
   if (state.spread === 8) renderCurrentSpread();
 }
 
-// ==================== ARCHIVAL SPECIMEN LOUPE & SPLIT-COMPARE SLIDER ====================
-function setLoupeSplit(pct) {
-  const clamped = Math.max(0, Math.min(100, pct));
-  state.loupePct = clamped;
-  dom.loupeSlider.value = String(Math.round(clamped));
-  const leftEdge = 100 - clamped;
-  dom.loupeOrigClip.style.clipPath = `inset(0 0 0 ${leftEdge}%)`;
-  dom.loupeDivider.style.left = `${leftEdge}%`;
-  dom.loupeCompare.classList.toggle('is-comparing', clamped > 2 && clamped < 98);
-  dom.loupeToggleBtn.textContent = clamped >= 50 ? 'Return to Paper Edition' : 'Peel to Original Photo';
+// ==================== MINIMALIST SPECIMEN LOUPE WITH REAL PEEL ====================
+function syncLoupeSlider(amt) {
+  const pct = Math.round(amt * 100);
+  dom.loupeSlider.value = String(pct);
+  dom.loupeToggleBtn.textContent = amt >= 0.5 ? 'Lay Paper Back Flat' : 'Peel Back Fully';
+}
+
+function setLoupePeel(amt) {
+  applyPeelVisual(dom.loupePeel, amt);
+  syncLoupeSlider(amt);
 }
 
 function openLoupe(spec) {
@@ -317,20 +307,20 @@ function openLoupe(spec) {
   dom.loupePaper.textContent = spec.paper;
   dom.loupeDate.textContent = spec.date;
   dom.loupeNote.textContent = spec.note;
-  dom.loupeOrigCap.textContent = spec.origCaption || '';
   dom.loupeTagLeft.textContent = spec.leftTag || 'Paper Art';
-  dom.loupeTagRight.textContent = spec.rightTag || 'Original Photo';
+  dom.loupeTagRight.textContent = spec.rightTag || 'Real Maggie';
 
-  dom.loupeArtImg.className = `loupe-img loupe-img--base ${spec.artFilterClass || ''}`;
+  dom.loupeArtImg.className = `peel-art loupe-img ${spec.artFilterClass || ''}`;
   dom.loupeArtImg.src = spec.artSrc;
   dom.loupeArtImg.alt = spec.title;
+  dom.loupeGrain.hidden = !spec.artFilterClass;
 
   dom.loupeOrigImg.src = spec.origSrc;
-  dom.loupeOrigImg.alt = spec.origCaption || spec.title;
+  dom.loupeOrigImg.alt = spec.title;
 
-  setLoupeSplit(0);
   state.loupeOpen = true;
   dom.loupe.hidden = false;
+  requestAnimationFrame(() => setLoupePeel(0.11));
   paperAudio.playCardSlide();
 }
 
@@ -351,28 +341,26 @@ function inspectElement(el) {
       paper: art.paperSpec,
       date: art.date,
       note: art.note,
-      origCaption: art.origCaption,
       artSrc: art.artSrc,
       origSrc: art.origSrc,
       leftTag: art.mediumShort,
-      rightTag: 'Original Maggie',
+      rightTag: 'Real Maggie',
     });
   } else if (type === 'photo') {
     const p = MILESTONE_PHOTOS[el.dataset.inspectId];
     if (!p) return;
     openLoupe({
-      eyebrow: 'ARCHIVAL MILESTONE PRINT',
+      eyebrow: 'ARCHIVAL PRINT',
       title: p.title,
       medium: p.paperLabel,
-      paper: 'Handmade deckle-edge cotton rag print',
+      paper: 'Cotton rag paper finish',
       date: p.date,
       note: p.note,
-      origCaption: `Untouched Maggie photograph · ${p.date}`,
       artSrc: p.src,
       artFilterClass: p.paperStyle,
       origSrc: p.src,
       leftTag: p.paperLabel,
-      rightTag: 'Raw Original',
+      rightTag: 'Real Maggie',
     });
   } else if (type === 'archive') {
     const id = Number(el.dataset.archiveId);
@@ -381,25 +369,33 @@ function inspectElement(el) {
     const fin = el.dataset.archiveFinish || state.pocketFinish;
     const finLbl = FINISH_LABELS[fin] || 'Cotton Rag';
     openLoupe({
-      eyebrow: `BACK-POCKET ARCHIVE · #${found.id}`,
-      title: `Maggie · ${fmtDate(found.d)}`,
-      medium: `${finLbl} Paper Process`,
+      eyebrow: `ARCHIVE #${found.id}`,
+      title: fmtDate(found.d),
+      medium: finLbl,
       paper: 'Pressed from the 944-photo Maggie archive',
       date: fmtDate(found.d),
-      note: `A real Maggie moment from ${fmtDate(found.d)}, freshly re-pressed into ${finLbl.toLowerCase()} paper tone. Slide across to peel back to the original full-color frame.`,
-      origCaption: `Archive Frame #${found.id} · ${fmtDate(found.d)}`,
+      note: `Grab the curled corner or drag the slider to peel back the ${finLbl.toLowerCase()} finish and see the real photo underneath.`,
       artSrc: `${found.u}=w1000`,
       artFilterClass: fin,
       origSrc: `${found.u}=w1000`,
       leftTag: finLbl,
-      rightTag: 'Raw Original',
+      rightTag: 'Real Maggie',
     });
   }
 }
 
-// ==================== EVENT WIRING ====================
+// ==================== EVENTS ====================
 function bindEvents() {
-  // Cover open
+  bindPeelDelegation(dom.openBook);
+  bindPeelDelegation(dom.loupe);
+
+  // Keep loupe range slider synced when user drags the curled corner inside the loupe!
+  const observer = new MutationObserver(() => {
+    const amt = parseFloat(dom.loupePeel.dataset.peelAmt ?? '0.11');
+    if (!Number.isNaN(amt)) syncLoupeSlider(amt);
+  });
+  observer.observe(dom.loupePeel, { attributes: true, attributeFilter: ['data-peel-amt'] });
+
   dom.hardcover.addEventListener('click', () => goToSpread(1));
   dom.hardcover.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -408,33 +404,16 @@ function bindEvents() {
     }
   });
 
-  // Top & bottom nav
   dom.brandHomeBtn.addEventListener('click', () => goToSpread(0));
   dom.prevBtn.addEventListener('click', () => goToSpread(state.spread - 1));
   dom.nextBtn.addEventListener('click', () => goToSpread(state.spread === 0 ? 1 : state.spread + 1));
-  dom.cornerPrev.addEventListener('click', () => goToSpread(state.spread - 1));
-  dom.cornerNext.addEventListener('click', () => goToSpread(state.spread + 1));
 
-  // Staggered chapter tabs
   dom.tabs.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-tab-index]');
-    if (!btn) return;
-    goToSpread(Number(btn.dataset.tabIndex));
+    if (btn) goToSpread(Number(btn.dataset.tabIndex));
   });
 
-  // Delegated interactions inside book pages (TOC jump, inline peel, inspect loupe, pocket drawer)
   dom.openBook.addEventListener('click', (e) => {
-    const peelBtn = e.target.closest('[data-peel-toggle]');
-    if (peelBtn) {
-      e.stopPropagation();
-      const card = peelBtn.closest('.art-plate, .photo-print, .medium-card, .drawn-print, .pinned-card');
-      if (card) {
-        card.classList.toggle('is-peeled');
-        paperAudio.playCardSlide();
-      }
-      return;
-    }
-
     const unpinBtn = e.target.closest('[data-unpin-idx]');
     if (unpinBtn) {
       e.stopPropagation();
@@ -473,61 +452,47 @@ function bindEvents() {
       return;
     }
 
-    const inspectEl = e.target.closest('[data-inspect-type]');
-    if (inspectEl) {
-      inspectElement(inspectEl);
+    // If user just peeled or clicked the curled corner, do NOT open the loupe modal!
+    const peelEl = e.target.closest('.peelable');
+    if (peelEl) {
+      const lastPeel = Number(peelEl.dataset.justPeeledAt || 0);
+      if (performance.now() - lastPeel < 280) return;
+      if (e.target.closest('.peel-hit')) return;
     }
+
+    const inspectEl = e.target.closest('[data-inspect-type]');
+    if (inspectEl) inspectElement(inspectEl);
   });
 
-  dom.openBook.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const inspectEl = e.target.closest('[data-inspect-type]');
-    if (inspectEl) {
-      e.preventDefault();
-      inspectElement(inspectEl);
-    }
-  });
-
-  // Sound toggle
   dom.soundBtn.addEventListener('click', () => {
     paperAudio.enabled = !paperAudio.enabled;
     dom.soundBtn.setAttribute('aria-pressed', String(paperAudio.enabled));
-    dom.soundLabel.textContent = paperAudio.enabled ? 'Paper Sound: On' : 'Paper Sound: Off';
+    dom.soundLabel.textContent = paperAudio.enabled ? 'Sound' : 'Muted';
   });
 
-  // Specimen Loupe interactions
   dom.loupeCloseBtn.addEventListener('click', closeLoupe);
   dom.loupe.addEventListener('click', (e) => {
     if (e.target === dom.loupe) closeLoupe();
   });
+
   dom.loupeSlider.addEventListener('input', (e) => {
-    setLoupeSplit(Number(e.target.value));
+    setLoupePeel(Number(e.target.value) / 100);
   });
+
   dom.loupeToggleBtn.addEventListener('click', () => {
     paperAudio.playCardSlide();
-    setLoupeSplit(state.loupePct >= 50 ? 0 : 100);
+    const cur = parseFloat(dom.loupePeel.dataset.peelAmt ?? '0.11');
+    animatePeelTo(dom.loupePeel, cur >= 0.5 ? 0.11 : 0.96, 360);
   });
 
-  // Direct pointer drag across the specimen sheet to peel back & forth!
-  let draggingLoupe = false;
-  const updateFromPointer = (clientX) => {
-    const rect = dom.loupeCompare.getBoundingClientRect();
-    const rel = (clientX - rect.left) / Math.max(1, rect.width);
-    const pct = (1 - Math.max(0, Math.min(1, rel))) * 100;
-    setLoupeSplit(pct);
-  };
-  dom.loupeCompare.addEventListener('pointerdown', (e) => {
-    draggingLoupe = true;
-    dom.loupeCompare.setPointerCapture(e.pointerId);
-    updateFromPointer(e.clientX);
+  window.addEventListener('resize', () => {
+    if (state.spread > 0) initPeelables(dom.openBook);
+    if (state.loupeOpen) {
+      const amt = parseFloat(dom.loupePeel.dataset.peelAmt ?? '0.11');
+      applyPeelVisual(dom.loupePeel, amt);
+    }
   });
-  dom.loupeCompare.addEventListener('pointermove', (e) => {
-    if (draggingLoupe) updateFromPointer(e.clientX);
-  });
-  dom.loupeCompare.addEventListener('pointerup', () => { draggingLoupe = false; });
-  dom.loupeCompare.addEventListener('pointercancel', () => { draggingLoupe = false; });
 
-  // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
     if (state.loupeOpen) {
       if (e.key === 'Escape') closeLoupe();
@@ -536,21 +501,6 @@ function bindEvents() {
     if (e.key === 'ArrowRight') goToSpread(state.spread + 1);
     else if (e.key === 'ArrowLeft') goToSpread(state.spread - 1);
   });
-
-  // Gentle touch swipe left/right on mobile
-  let touchStartX = null;
-  dom.stage.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
-  }, { passive: true });
-  dom.stage.addEventListener('touchend', (e) => {
-    if (touchStartX === null) return;
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    touchStartX = null;
-    if (Math.abs(dx) > 54) {
-      if (dx < 0) goToSpread(state.spread + 1);
-      else goToSpread(state.spread - 1);
-    }
-  }, { passive: true });
 }
 
 async function init() {
@@ -558,7 +508,6 @@ async function init() {
   bindEvents();
   updateChrome();
 
-  // Load 950-photo archive for the Back-Pocket Keepsake Drawer
   try {
     const res = await fetch('data/archive.json');
     state.archive = await res.json();
@@ -573,7 +522,8 @@ async function init() {
     goToSpread,
     openLoupe,
     closeLoupe,
-    setLoupeSplit,
+    setLoupePeel,
+    applyPeelVisual,
     drawFromPocket,
     pinCurrentDrawn,
   };
