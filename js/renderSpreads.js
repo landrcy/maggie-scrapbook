@@ -97,7 +97,7 @@ export function buildSpreadContent(spreadIndex, state = {}) {
       return {
         leftHtml: `
           <div class="page-inner page-colophon">
-            <div class="eyebrow">PRIVATE EDITION · 2016–2026</div>
+            <div class="eyebrow">PRIVATE EDITION · 2024–2026</div>
             <h2 class="spread-h2">Maggie</h2>
             <p class="spread-sub">A Minimalist Paper Archive</p>
             <div class="hairline"></div>
@@ -105,11 +105,11 @@ export function buildSpreadContent(spreadIndex, state = {}) {
               ${renderArtPlate(ARTWORKS.origami, { size: 'compact', tape: 'corners', tilt: -0.6 })}
             </div>
             <p class="pencil-note colophon-dedication">
-              “Ten years of sunbeam squints, airplane ears, quiet car rides, and soft blanket naps — pressed gently into cotton rag, ink, thread, and paper.”
+              “Sunbeam squints, airplane ears, quiet car rides, and soft blanket naps since day one in January 2024 — pressed gently into cotton rag, ink, thread, and paper.”
             </p>
             <div class="colophon-stamp">
               <span>ARCHIVE NO. 01</span>
-              <span>950 REAL PHOTOS</span>
+              <span>944 REAL PHOTOS</span>
               <span>10 ART PLATES</span>
             </div>
             ${pageFolio('01', 'Frontispiece', 'left')}
@@ -144,43 +144,43 @@ export function buildSpreadContent(spreadIndex, state = {}) {
         `,
       };
 
-    // ==================== SPREAD 2: CHAPTER I · THE RARE EARLY PRINTS (2016–2020) ====================
+    // ==================== SPREAD 2: CHAPTER I · FIRST DAYS HOME (JAN – FEB 2024) ====================
     case 2:
       return {
         leftHtml: `
           <div class="page-inner">
             <header class="chapter-head">
-              <span class="chapter-num">CHAPTER I · 2016–2020</span>
-              <h2 class="chapter-heading">The Rare Early Prints</h2>
-              <p class="chapter-intro">Six treasured early frames survive from Maggie’s first chapters — from her oldest 2016 cushion nap to claiming a beach lounger facing the tide.</p>
+              <span class="chapter-num">CHAPTER I · JAN – FEB 2024</span>
+              <h2 class="chapter-heading">First Days Home</h2>
+              <p class="chapter-intro">Maggie arrived in late January 2024 and wasted zero time making every sunlit porch plank, blanket fold, and creek stone her own.</p>
             </header>
             <div class="hero-plate-wrap">
               ${renderArtPlate(ARTWORKS.gouache, {
                 size: 'hero',
                 tape: 'top',
                 tilt: -0.7,
-                showVellum: 'Oct 14, 2018 · ears perked straight toward the ocean breeze',
+                showVellum: 'Feb 13, 2024 · her very first golden winter morning on the porch',
               })}
             </div>
-            ${pageFolio('03', 'Chapter I · Early Years', 'left')}
+            ${pageFolio('03', 'Chapter I · First Days', 'left')}
           </div>
         `,
         rightHtml: `
           <div class="page-inner">
-            <div class="eyebrow">ARCHIVAL THROWBACK PLATES</div>
+            <div class="eyebrow">DAY ONE &amp; FIRST ADVENTURES</div>
             <div class="photo-trio-grid">
               <div class="trio-wide">
-                ${renderPhotoPrint(MILESTONE_PHOTOS.p949, { variant: 'wide', tape: 'top', tilt: 0.6 })}
+                ${renderPhotoPrint(MILESTONE_PHOTOS.p938, { variant: 'wide', tape: 'top', tilt: 0.6 })}
               </div>
               <div class="trio-pair">
-                ${renderPhotoPrint(MILESTONE_PHOTOS.p945, { variant: 'small', tape: 'left', tilt: -1.0 })}
-                ${renderPhotoPrint(MILESTONE_PHOTOS.p944, { variant: 'small', tape: 'top', tilt: 0.9 })}
+                ${renderPhotoPrint(MILESTONE_PHOTOS.p941, { variant: 'small', tape: 'left', tilt: -1.0 })}
+                ${renderPhotoPrint(MILESTONE_PHOTOS.p932, { variant: 'small', tape: 'top', tilt: 0.9 })}
               </div>
             </div>
             <p class="pencil-note margin-foot">
-              May 2016’s cushion snooze is the earliest frame in the archive — followed by her 2018 guinea pig hello &amp; winter hedge patrol.
+              Jan 25, 2024 — already squinting for head scratches on day one, curled up by day two, and exploring mossy creek rocks by week two.
             </p>
-            ${pageFolio('04', '2016 · 2018 · 2020', 'right')}
+            ${pageFolio('04', 'Jan – Feb 2024', 'right')}
           </div>
         `,
       };
@@ -193,7 +193,7 @@ export function buildSpreadContent(spreadIndex, state = {}) {
             <header class="chapter-head">
               <span class="chapter-num">CHAPTER II · TIMELINE</span>
               <h2 class="chapter-heading">Through the Years</h2>
-              <p class="chapter-intro">Across 950 captured days, her golden-biscuit coat, bright white chest, and curious backward glance never lost an ounce of charm.</p>
+              <p class="chapter-intro">Across 944 captured moments from 2024 through 2026, her golden-biscuit coat, bright white chest, and curious backward glance never lost an ounce of charm.</p>
             </header>
             <div class="hero-plate-wrap">
               ${renderArtPlate(ARTWORKS.cutpaper, {
@@ -203,8 +203,8 @@ export function buildSpreadContent(spreadIndex, state = {}) {
                 showVellum: 'Layered Kozo washi & warm biscuit kraft collage',
               })}
             </div>
-            <div class="year-ruler" aria-label="Maggie archive years">
-              <span>2016</span><i></i><span>2018</span><i></i><span>2020</span><i></i><strong>2024</strong><i></i><strong>2025</strong><i></i><strong>2026</strong>
+            <div class="year-ruler" aria-label="Maggie archive timeline">
+              <span>JAN 2024</span><i></i><strong>2024</strong><i></i><strong>2025</strong><i></i><strong>2026</strong>
             </div>
             ${pageFolio('05', 'Chapter II · Timeline', 'left')}
           </div>
@@ -216,7 +216,7 @@ export function buildSpreadContent(spreadIndex, state = {}) {
               <div class="year-row">
                 <span class="year-stamp">2024</span>
                 <div class="year-pair">
-                  ${renderPhotoPrint(MILESTONE_PHOTOS.p927, { variant: 'mini', tape: 'top', tilt: -0.8 })}
+                  ${renderPhotoPrint(MILESTONE_PHOTOS.p934, { variant: 'mini', tape: 'top', tilt: -0.8 })}
                   ${renderPhotoPrint(MILESTONE_PHOTOS.p879, { variant: 'mini', tape: 'left', tilt: 0.7 })}
                 </div>
               </div>
@@ -421,8 +421,8 @@ export function buildSpreadContent(spreadIndex, state = {}) {
         ['paper-sepia', 'Sepia'],
       ];
       const eras = [
-        ['all', 'All 950'],
-        ['early', '2016–20'],
+        ['all', 'All 944'],
+        ['early', 'Early ’24'],
         ['2024', '2024'],
         ['2025', '2025'],
         ['2026', '2026'],
@@ -478,9 +478,9 @@ export function buildSpreadContent(spreadIndex, state = {}) {
         leftHtml: `
           <div class="page-inner page-pocket">
             <header class="chapter-head chapter-head--tight">
-              <span class="chapter-num">CHAPTER VII · 950 REAL PHOTOS</span>
+              <span class="chapter-num">CHAPTER VII · 944 REAL PHOTOS</span>
               <h2 class="chapter-heading">The Back Pocket</h2>
-              <p class="chapter-intro">Draw any real Maggie photo from the full 2016–2026 archive, freshly pressed into your choice of paper finish.</p>
+              <p class="chapter-intro">Draw any real Maggie photo from the 2024–2026 archive, freshly pressed into your choice of paper finish.</p>
             </header>
 
             <div class="pocket-controls">
@@ -516,7 +516,7 @@ export function buildSpreadContent(spreadIndex, state = {}) {
             </div>
             <div class="closing-seal">
               <span class="seal-line"></span>
-              <span class="seal-text">FINIS · MAGGIE PAPER ARCHIVE · 2016–2026</span>
+              <span class="seal-text">FINIS · MAGGIE PAPER ARCHIVE · 2024–2026</span>
               <span class="seal-line"></span>
             </div>
             ${pageFolio('16', 'Keepsake Sheet', 'right')}

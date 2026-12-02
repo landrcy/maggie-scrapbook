@@ -1,6 +1,6 @@
-// Maggie — A Paper Archive (2016–2026)
+// Maggie — A Paper Archive (2024–2026)
 // Interactive physical book engine, 3D paper-flip transitions, specimen loupe split-compare,
-// and 950-photo Back-Pocket paper print drawer.
+// and 944-photo Back-Pocket paper print drawer.
 
 import { ARTWORKS, MILESTONE_PHOTOS, CHAPTERS } from './data.js';
 import { buildSpreadContent } from './renderSpreads.js';
@@ -16,7 +16,7 @@ const FINISH_LABELS = {
   'paper-sepia': 'Pressed Sepia',
 };
 
-const STORAGE_KEY = 'maggie_paper_archive_pinned_v1';
+const STORAGE_KEY = 'maggie_paper_archive_pinned_v2';
 
 function fmtDate(iso) {
   if (!iso) return 'Archive Frame';
@@ -214,11 +214,11 @@ function goToSpread(target, { instant = false } = {}) {
   }, 630);
 }
 
-// ==================== BACK-POCKET ARCHIVE (950 REAL MAGGIE PHOTOS) ====================
+// ==================== BACK-POCKET ARCHIVE (944 REAL MAGGIE PHOTOS · 2024–2026) ====================
 function getFilteredArchive() {
   if (!state.archive.length) return [];
   if (state.pocketEra === 'all') return state.archive;
-  if (state.pocketEra === 'early') return state.archive.filter((p) => p.y < '2024');
+  if (state.pocketEra === 'early') return state.archive.filter((p) => p.d >= '2024-01-01' && p.d <= '2024-02-29');
   return state.archive.filter((p) => p.y === state.pocketEra);
 }
 
@@ -246,15 +246,15 @@ function initPinnedDefaults() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length) {
-        state.pinned = parsed.slice(0, 4);
-        return;
+        state.pinned = parsed.filter((x) => (x.d || '') >= '2024').slice(0, 4);
+        if (state.pinned.length) return;
       }
     }
   } catch (_) {}
 
-  // Pre-curate 3 sweet keepsake prints so the back sheet feels warm & lived-in immediately
+  // Pre-curate 3 genuine 2024–2025 Maggie keepsake prints so the back sheet feels warm immediately
   const starterSpecs = [
-    { id: 946, finish: 'paper-rag' },
+    { id: 941, finish: 'paper-rag' },
     { id: 879, finish: 'paper-sepia' },
     { id: 577, finish: 'paper-cyano' },
   ];
@@ -384,7 +384,7 @@ function inspectElement(el) {
       eyebrow: `BACK-POCKET ARCHIVE · #${found.id}`,
       title: `Maggie · ${fmtDate(found.d)}`,
       medium: `${finLbl} Paper Process`,
-      paper: 'Pressed from the 950-photo Maggie archive',
+      paper: 'Pressed from the 944-photo Maggie archive',
       date: fmtDate(found.d),
       note: `A real Maggie moment from ${fmtDate(found.d)}, freshly re-pressed into ${finLbl.toLowerCase()} paper tone. Slide across to peel back to the original full-color frame.`,
       origCaption: `Archive Frame #${found.id} · ${fmtDate(found.d)}`,
